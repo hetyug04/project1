@@ -51,21 +51,27 @@ struct Expr *mk_float(float f) {
  * using the above constructors.
  */
 struct Expr *mk_expr1() {
-    /* TODO: Your code here */
+    // (2 + (5 * 3))
+    return mk_plus(mk_float(2.0f), mk_times(mk_float(5.0f), mk_float(3.0f)));
 }
 
 /* This function should create the expr (3 + (1 / 8))
  * using the above constructors.
  */
 struct Expr *mk_expr2() {
-    /* TODO: Your code here */
+    // (3 + (1 / 8))
+    return mk_plus(mk_float(3.0f), mk_div(mk_float(1.0f), mk_float(8.0f)));
 }
 
 /* This function should create the expr ((4 / 3) - (4 / (2 + 3)))
  * using the above constructors.
  */
 struct Expr *mk_expr3() {
-    /* TODO: Your code here */
+    // ((4 / 3) - (4 / (2 + 3)))
+    return mk_minus(
+        mk_div(mk_float(4.0f), mk_float(3.0f)),
+        mk_div(mk_float(4.0f), mk_plus(mk_float(2.0f), mk_float(3.0f)))
+    );
 }
 
 
@@ -74,7 +80,17 @@ struct Expr *mk_expr3() {
  * with the given AST.
 */
 void free_expr(struct Expr* e) {
-    /* TODO: Your code here */
+    if (!e) return;
+
+    if (e->type == FLOAT) {
+        free(e);
+        return;
+    }
+
+    free_expr(e->subexprs.e1);
+    free_expr(e->subexprs.e2);
+
+    free(e);
 }
 
 /*
@@ -82,7 +98,22 @@ void free_expr(struct Expr* e) {
  * return the floating-point result.
 */
 float eval(struct Expr* e) {
-    /* TODO: Your code here */
+    if (!e) return 0.0f;
+    
+    switch (e->type) {
+        case FLOAT:
+            return e->literal;
+        case PLUS:
+            return eval(e->subexprs.e1) + eval(e->subexprs.e2);
+        case MINUS:
+            return eval(e->subexprs.e1) - eval(e->subexprs.e2);
+        case TIMES:
+            return eval(e->subexprs.e1) * eval(e->subexprs.e2);
+        case DIV:
+            return eval(e->subexprs.e1) / eval(e->subexprs.e2);
+        default:
+            return 0.0f;
+    }
 }
 
 

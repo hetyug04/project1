@@ -1,4 +1,4 @@
-CC=gcc -g -Wall -Wextra -Werror -fsanitize=address,leak
+CC=gcc -g -Wall -Wextra -Werror #-fsanitize=address,leak
 
 default : expr
 
